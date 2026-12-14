@@ -1,0 +1,12 @@
+59f58fb (HEAD -> master) docs(report): 刷新最终验收截图
+681e0d6 docs(report): 生成实验报告并修正环境变量命名
+40516e4 docs(report): 更新最终页面验收截图
+02ceafa docs(report): 更新 Git 提交日志截图
+17b103d docs(report): 添加验收截图与报告配图脚本
+7fd49f7 test(e2e): 添加 Playwright 冒烟测试与过程档案
+09ccafb feat(frontend): 实现 Vue3 前后端分离页面
+9dd078c feat(item): 实现商品 CRUD、搜索分页与订单审核
+e3b97ff feat(auth): 实现注册登录与 JWT 鉴权
+278e083 feat(backend): 搭建 Spring Boot 后端基础架构
+5a46422 feat(db): 添加 MySQL 建表与种子数据脚本
+f6bf8ba docs(init): 添加项目规则与设计文档
