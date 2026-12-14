@@ -28,7 +28,7 @@
    CREATE DATABASE IF NOT EXISTS campus_market DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
    ```
 
-3. 按需复制 `.env.example` 为 `.env` 并修改数据库账号、密码与 JWT 密钥。**不要提交 `.env`。**
+3. 按需复制 `.env.example` 为 `.env` 并修改 `CAMPUS_DB_PASSWORD`、`CAMPUS_JWT_SECRET` 等配置项。**不要提交 `.env`。** 变量名统一加 `CAMPUS_` 前缀，避免与本机已有的 `DB_PASSWORD` 等环境变量冲突。
 4. 启动后端（监听 8080，首次启动自动建表并写入种子数据）：
 
    ```bash
@@ -87,7 +87,8 @@ campus-market/
 ├── skills/code-review/SKILL.md  代码审查操作手册
 ├── screenshots/                 验收截图与报告配图
 ├── e2e_smoke.py                 Playwright 端到端冒烟测试
-├── tools/capture_final.py       报告配图生成脚本（只读页面）
+├── tools/                       截图与报告生成脚本
+├── 实验报告_校园二手交易平台.docx  按模板填写的最终实验报告
 └── prompt-log.md                开发过程档案
 ```
 

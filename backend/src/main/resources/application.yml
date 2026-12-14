@@ -2,9 +2,9 @@ spring:
   application:
     name: campus-market
   datasource:
-    url: ${DB_URL:jdbc:mysql://127.0.0.1:3306/campus_market?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true}
-    username: ${DB_USERNAME:root}
-    password: ${DB_PASSWORD:123456}
+    url: ${CAMPUS_DB_URL:jdbc:mysql://127.0.0.1:3306/campus_market?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true}
+    username: ${CAMPUS_DB_USERNAME:root}
+    password: ${CAMPUS_DB_PASSWORD:123456}
     driver-class-name: com.mysql.cj.jdbc.Driver
   jpa:
     hibernate:
@@ -25,7 +25,7 @@ server:
 
 app:
   jwt:
-    secret: ${JWT_SECRET:campus-market-dev-secret-key-2026-please-change-in-production-123456}
+    secret: ${CAMPUS_JWT_SECRET:campus-market-dev-secret-key-2026-please-change-in-production-123456}
     expiration-ms: ${JWT_EXPIRES_MS:86400000}
   upload:
     dir: ${UPLOAD_DIR:uploads/}

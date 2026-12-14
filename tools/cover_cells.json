@@ -1,0 +1,17 @@
+{
+  "file_id": "E:/workbuddy/2026-12-14-12-40-10/campus-market/实验报告_校园二手交易平台.docx",
+  "table_id": "oxnkvpf9",
+  "common_cell_properties": {
+    "text_format": {"font_family": "仿宋", "font_size": 16},
+    "horizontal_align": "left"
+  },
+  "cells": [
+    {"row": 1, "col": 2, "text": "JavaEE 企业级开发", "inherit": false},
+    {"row": 2, "col": 2, "text": "设计（前后端分离系统实现）", "inherit": false},
+    {"row": 3, "col": 2, "text": "校园二手交易平台（campus-market）的设计与实现", "inherit": false},
+    {"row": 4, "col": 2, "text": "（填写姓名）", "inherit": false},
+    {"row": 5, "col": 2, "text": "（填写学号）", "inherit": false},
+    {"row": 6, "col": 2, "text": "2023级", "inherit": false},
+    {"row": 7, "col": 2, "text": "物联网工程 BG23班", "inherit": false}
+  ]
+}
