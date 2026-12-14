@@ -1,0 +1,25 @@
+# Java / Maven / IDE
+backend/target/
+*.jar
+*.class
+.idea/
+*.iml
+
+# Frontend / Node
+node_modules/
+frontend/dist/
+frontend/npm-install.log
+
+# Logs / runtime
+*.log
+backend/backend*.log
+backend/compile*.log
+__pycache__/
+*.pyc
+
+# Secrets / uploads / OS
+.env
+*.env.local
+uploads/
+backups/
+.DS_Store
