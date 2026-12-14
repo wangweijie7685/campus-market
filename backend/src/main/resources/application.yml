@@ -1,0 +1,35 @@
+spring:
+  application:
+    name: campus-market
+  datasource:
+    url: ${DB_URL:jdbc:mysql://127.0.0.1:3306/campus_market?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:123456}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+        format_sql: false
+    show-sql: false
+    open-in-view: false
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 10MB
+
+server:
+  port: ${SERVER_PORT:8080}
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:campus-market-dev-secret-key-2026-please-change-in-production-123456}
+    expiration-ms: ${JWT_EXPIRES_MS:86400000}
+  upload:
+    dir: ${UPLOAD_DIR:uploads/}
+
+logging:
+  level:
+    com.campus.market: INFO
