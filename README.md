@@ -87,6 +87,7 @@ campus-market/
 ├── skills/code-review/SKILL.md  代码审查操作手册
 ├── screenshots/                 验收截图与报告配图
 ├── e2e_smoke.py                 Playwright 端到端冒烟测试
+├── tools/capture_final.py       报告配图生成脚本（只读页面）
 └── prompt-log.md                开发过程档案
 ```
 
