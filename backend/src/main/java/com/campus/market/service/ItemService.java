@@ -27,8 +27,22 @@ public class ItemService {
         this.repo = repo; this.categoryRepo = categoryRepo; this.orderRepo = orderRepo; this.auth = auth;
     }
 
+    /**
+     * 查询商品列表 —— 把 Controller 传来的原始参数整理干净再交给 Repository。
+     *
+     * 三步：
+     *   1) 空字符串统一转成 null。Repository 的 SQL 用"参数为 null 就跳过条件"的写法，
+     *      所以前端传 "" 和传 null 效果要一样，这里统一一下。
+     *   2) 页码保护：页面传来的页码不能小于 0，每页条数不能小于 1，否则 PageRequest 会报错。
+     *   3) 调用 Repository 的动态 SQL 查询。
+     */
     public Page<Item> search(String keyword, Long categoryId, String status, Long sellerId, int page, int size) {
-        return repo.search(blankToNull(keyword), categoryId, blankToNull(status), sellerId, PageRequest.of(Math.max(page,0), Math.max(size,1)));
+        String kw = blankToNull(keyword);   // 关键字："  " 或 "" 都当成"没填"
+        String st = blankToNull(status);    // 状态同理
+        int safePage = Math.max(page, 0);   // 页码最小为 0（后端从第 0 页开始）
+        int safeSize = Math.max(size, 1);   // 每页至少 1 条
+        PageRequest pageable = PageRequest.of(safePage, safeSize);
+        return repo.search(kw, categoryId, st, sellerId, pageable);
     }
 
     public Item detail(Long id) {

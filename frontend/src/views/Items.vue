@@ -10,16 +10,16 @@
 
     <div class="page-card">
       <div class="toolbar">
-        <el-input v-model="query.keyword" placeholder="搜索闲置商品标题 / 描述" clearable style="width:280px" prefix-icon="Search" @keyup.enter="load" />
-        <el-select v-model="query.categoryId" placeholder="全部分类" clearable style="width:150px" @change="load">
+        <el-input v-model="query.keyword" placeholder="搜索闲置商品标题 / 描述" clearable style="width:280px" prefix-icon="Search" @keyup.enter="doSearch" />
+        <el-select v-model="query.categoryId" placeholder="全部分类" clearable style="width:150px" @change="doSearch">
           <el-option v-for="c in categories" :key="c.id" :label="c.name" :value="c.id" />
         </el-select>
-        <el-select v-model="query.status" placeholder="全部状态" clearable style="width:140px" @change="load">
+        <el-select v-model="query.status" placeholder="全部状态" clearable style="width:140px" @change="doSearch">
           <el-option label="在售" value="ON_SALE" />
           <el-option label="待审核" value="PENDING" />
           <el-option label="已售出" value="SOLD" />
         </el-select>
-        <el-button type="primary" icon="Search" @click="load">查询</el-button>
+        <el-button type="primary" icon="Search" @click="doSearch">查询</el-button>
         <el-button icon="Refresh" @click="reset">重置</el-button>
         <div style="flex:1"></div>
         <el-button type="success" icon="Plus" @click="openCreate" v-if="store.isLogin">发布闲置商品</el-button>
@@ -119,10 +119,19 @@ import api from '../api'
 import { useUserStore } from '../stores/user'
 const store = useUserStore()
 const formRef = ref()
-const loading = ref(false), saving = ref(false), dialog = ref(false), detailDialog = ref(false), editing = ref(false)
-const items = ref([]), categories = ref([]), total = ref(0), current = ref(null)
+
+// ===== 页面状态：每个变量单独声明，方便逐行看懂 =====
+const loading = ref(false)       // 列表是否在加载
+const saving = ref(false)        // 表单是否正在保存
+const dialog = ref(false)        // 发布/编辑弹窗是否打开
+const detailDialog = ref(false)  // 商品详情弹窗是否打开
+const editing = ref(false)       // true=编辑，false=新增
+
+const items = ref([])       // 当前页显示的商品数组
+const categories = ref([])  // 分类下拉的选项
+const total = ref(0)        // 符合条件的商品总数（用于分页）
+const current = ref(null)   // 详情弹窗里正在看的商品
 const stats = reactive({ onSale: 0, mine: 0, pending: 0, deals: 0 })
-const query = reactive({ keyword: '', categoryId: null, status: '', page: 1, size: 8 })
 const form = reactive({ id: null, title: '', categoryId: null, price: 0, condition: '', description: '', imageUrl: '', status: 'ON_SALE' })
 const rules = {
   title: [{ required: true, message: '请输入标题', trigger: 'blur' }],
@@ -130,22 +139,54 @@ const rules = {
   price: [{ required: true, message: '请输入价格', trigger: 'blur' }]
 }
 
+// ========== 搜索 / 筛选 / 分页 ==========
+// 查询条件都放在 query 里，页面上每个输入框通过 v-model 直接改它
+const query = reactive({
+  keyword: '',      // 关键字：匹配商品标题或描述
+  categoryId: null, // 分类 ID：null 表示"全部分类"
+  status: '',       // 商品状态：'' 表示"全部状态"
+  page: 1,          // 当前页码（页面从 1 开始）
+  size: 8           // 每页显示条数
+})
+
+/**
+ * 真正发请求的函数：把 query 里的条件传给后端，拿回商品列表。
+ * 所有"重新查一次"的场景（点查询、切换下拉框、翻页、增删改后）都调用它。
+ */
 async function load() {
   loading.value = true
   try {
-    // UI 分页从 1 开始，后端 PageRequest 从 0 开始
-    const r = await api.get('/items', { params: { ...query, page: query.page - 1 } })
-    items.value = r.data.list; total.value = r.data.total
-  } finally { loading.value = false }
+    // 页面页码从 1 开始，后端 Spring Data 的页码从 0 开始，所以这里要减 1
+    const params = { ...query, page: query.page - 1 }
+    const r = await api.get('/items', { params })
+    items.value = r.data.list   // 当前页的商品
+    total.value = r.data.total  // 总条数，分页条用它算总页数
+  } finally {
+    loading.value = false
+  }
 }
+
+/** 点"查询"按钮 / 回车 / 切换下拉框：先回到第 1 页，再查（避免停在第 3 页却只剩 1 页数据的尴尬） */
+function doSearch() {
+  query.page = 1
+  load()
+}
+
+/** 点"重置"：清空全部条件，回到第 1 页 */
+function reset() {
+  query.keyword = ''
+  query.categoryId = null
+  query.status = ''
+  query.page = 1
+  load()
+}
+
 async function loadMeta() {
+  // 分类下拉和顶部统计卡片的数据，各自独立加载，用 Promise.all 一起等
   const [c, s] = await Promise.all([api.get('/categories'), api.get('/items/stats')])
   categories.value = c.data
   Object.assign(stats, s.data)
-  // deals 由后端 stats 接口统一返回
-
 }
-function reset() { query.keyword=''; query.categoryId=null; query.status=''; query.page=1; load() }
 function statusText(s) { return { PENDING:'待审核', ON_SALE:'在售', SOLD:'已售出', OFF_SHELF:'已下架' }[s] || s }
 function statusType(s) { return { PENDING:'warning', ON_SALE:'success', SOLD:'info', OFF_SHELF:'danger' }[s] || 'info' }
 function openCreate() {
