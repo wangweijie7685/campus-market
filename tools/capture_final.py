@@ -193,9 +193,10 @@ async def main():
         # 图 6：Git 提交日志
         git_html = (
             "<html><head><meta charset='utf-8'>" + PAGE_CSS + "</head><body>"
-            "<h1>本地 Git 仓库分阶段提交日志</h1>"
+            "<h1>GitHub 远程仓库分阶段提交日志</h1>"
+            "<p>远程仓库：https://github.com/wangweijie7685/campus-market （公开，13 次提交远程可见）</p>"
             "<pre class='term'>$ git log --oneline --decorate\n" + html.escape(git_log) + "</pre>"
-            "<p>说明：本项目保留本地 Git 提交轨迹；因未配置 Gitee 账号凭据，未推送远程仓库。</p>"
+            "<p>说明：13 次有意义的 Commit 已全部推送至 GitHub 公开仓库，本地与远程 HEAD 一致。</p>"
             "</body></html>"
         )
         await page.set_content(git_html, wait_until="load")
