@@ -4,7 +4,7 @@
 
 ## 源码仓库与在线地址
 
-- **GitHub 远程仓库**：<https://github.com/wangweijie7685/campus-market>（公开，13 次分阶段提交记录可见）
+- **GitHub 远程仓库**：<https://github.com/wangweijie7685/campus-market>（公开，15 次分阶段提交记录可见）
 - 本地运行访问：<http://localhost:5173>（本项目为课程实训，未部署公网 Web 地址）
 
 ## 技术栈
