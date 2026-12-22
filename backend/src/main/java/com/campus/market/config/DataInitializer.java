@@ -17,10 +17,19 @@ public class DataInitializer implements ApplicationRunner {
     private final CategoryRepository categoryRepo;
     private final ItemRepository itemRepo;
     private final OrderRepository orderRepo;
+    private final FavoriteRepository favoriteRepo;
+    private final ItemCommentRepository commentRepo;
+    private final NotificationRepository notificationRepo;
+    private final OperationLogRepository operationLogRepo;
+
     public DataInitializer(UserRepository userRepo, CategoryRepository categoryRepo,
-                           ItemRepository itemRepo, OrderRepository orderRepo) {
+                           ItemRepository itemRepo, OrderRepository orderRepo,
+                           FavoriteRepository favoriteRepo, ItemCommentRepository commentRepo,
+                           NotificationRepository notificationRepo, OperationLogRepository operationLogRepo) {
         this.userRepo = userRepo; this.categoryRepo = categoryRepo;
         this.itemRepo = itemRepo; this.orderRepo = orderRepo;
+        this.favoriteRepo = favoriteRepo; this.commentRepo = commentRepo;
+        this.notificationRepo = notificationRepo; this.operationLogRepo = operationLogRepo;
     }
 
     @Override
@@ -106,8 +115,122 @@ public class DataInitializer implements ApplicationRunner {
                     o.setBuyerId(b.getId()); o.setBuyerName(b.getUsername());
                     o.setSellerId(it.getSellerId()); o.setPrice(it.getPrice());
                     o.setStatus(k == 0 ? "DONE" : "PENDING");
+                    o.setCreateTime(LocalDateTime.now().minusDays(k + 2));
                     orderRepo.save(o);
                 }
+            }
+        }
+        // 演示数据补充（只执行一次）：历史订单 → 看板趋势图有数据
+        if (orderRepo.count() <= 3) {
+            List<Item> its = itemRepo.findAll();
+            List<User> studs = userRepo.findAll().stream().filter(u -> "STUDENT".equals(u.getRole())).toList();
+            String[] sts = {"DONE", "CANCELLED", "PENDING", "DONE"};
+            long[] ids = {7, 12, 16, 14};
+            for (int j = 0; j < ids.length; j++) {
+                final long targetId = ids[j];
+                Item it = its.stream().filter(x -> x.getId().equals(targetId)).findFirst().orElse(null);
+                if (it == null || !"ON_SALE".equals(it.getStatus())) continue;
+                User b = studs.stream().filter(s -> !s.getId().equals(it.getSellerId())).findFirst().orElse(null);
+                if (b == null) continue;
+                Order o = new Order();
+                o.setItemId(it.getId()); o.setItemTitle(it.getTitle());
+                o.setBuyerId(b.getId()); o.setBuyerName(b.getUsername());
+                o.setSellerId(it.getSellerId()); o.setPrice(it.getPrice());
+                o.setStatus(sts[j]);
+                o.setCreateTime(LocalDateTime.now().minusDays(j + 1));
+                orderRepo.save(o);
+                if ("DONE".equals(sts[j])) {
+                    it.setStatus("SOLD");
+                    itemRepo.save(it);
+                }
+            }
+        }
+        // 收藏演示数据
+        if (favoriteRepo.count() == 0) {
+            List<Item> its = itemRepo.findAll();
+            List<User> studs = userRepo.findAll().stream().filter(u -> "STUDENT".equals(u.getRole())).toList();
+            int[][] pairs = {{0, 0}, {0, 1}, {0, 3}, {1, 3}, {2, 6}, {3, 8}, {4, 11}};
+            for (int[] p : pairs) {
+                if (p[0] >= studs.size() || p[1] >= its.size()) continue;
+                Favorite f = new Favorite();
+                f.setUserId(studs.get(p[0]).getId());
+                f.setItemId(its.get(p[1]).getId());
+                f.setCreateTime(LocalDateTime.now().minusHours(p[0] * 3L + p[1]));
+                favoriteRepo.save(f);
+            }
+        }
+        // 留言演示数据
+        if (commentRepo.count() == 0) {
+            List<Item> its = itemRepo.findAll();
+            List<User> studs = userRepo.findAll().stream().filter(u -> "STUDENT".equals(u.getRole())).toList();
+            Object[][] cs = {
+                    {0, 1, "还在吗？可以小刀不？"},
+                    {0, 2, "这本书我要了，明天下午方便面交吗？"},
+                    {3, 0, "键盘手感怎么样，有发票吗？"},
+                    {6, 4, "自行车可以试骑一下吗？"},
+                    {8, 5, "台灯几成新？亮度够不够？"},
+                    {15, 10, "显示器有没有坏点？"}
+            };
+            for (int i = 0; i < cs.length; i++) {
+                int ii = (int) cs[i][0], si = (int) cs[i][1];
+                if (ii >= its.size() || si >= studs.size()) continue;
+                Item it = its.get(ii);
+                User u = studs.get(si);
+                ItemComment cm = new ItemComment();
+                cm.setItemId(it.getId());
+                cm.setUserId(u.getId());
+                cm.setUsername(u.getUsername());
+                cm.setNickname(u.getNickname());
+                cm.setContent((String) cs[i][2]);
+                cm.setCreateTime(LocalDateTime.now().minusHours((cs.length - i) * 3L));
+                commentRepo.save(cm);
+            }
+        }
+        // 通知演示数据（给 2024001 留几条未读，顶栏铃铛有红点）
+        if (notificationRepo.count() == 0) {
+            userRepo.findByUsername("2024001").ifPresent(u -> {
+                String[][] ns = {
+                        {"ORDER", "新预约提醒", "您发布的「Java 程序设计教材（第3版）」被 2024002 预约，请及时处理。"},
+                        {"AUDIT", "商品审核结果", "您发布的「高等数学上下册套装」已通过审核并上架。"},
+                        {"SYSTEM", "欢迎使用校园集市", "完善个人资料并发布你的第一件闲置物品吧！"}
+                };
+                for (int k = 0; k < ns.length; k++) {
+                    Notification n = new Notification();
+                    n.setUserId(u.getId());
+                    n.setType(ns[k][0]);
+                    n.setTitle(ns[k][1]);
+                    n.setContent(ns[k][2]);
+                    n.setReadFlag(k == 2);
+                    n.setCreateTime(LocalDateTime.now().minusHours(k * 5L + 1));
+                    notificationRepo.save(n);
+                }
+            });
+        }
+        // 操作日志演示数据（AOP 切面在真实操作时也会自动写入，这里初始化一批便于首次打开后台即可看到效果）
+        if (operationLogRepo.count() == 0) {
+            Object[][] logs = {
+                    {"admin01", "系统", "导出商品CSV", "导出全部商品数据", 18L, true, 2L},
+                    {"admin01", "商品", "审核商品", "商品[高等数学上下册套装] -> ON_SALE", 12L, true, 5L},
+                    {"2024001", "商品", "发布商品", "商品[Java 程序设计教材（第3版）, 价格=18.0]", 26L, true, 9L},
+                    {"2024002", "订单", "预约商品", "商品[Java 程序设计教材（第3版）] 订单#2", 15L, true, 26L},
+                    {"2024001", "订单", "变更订单状态", "订单#1 -> DONE", 21L, true, 30L},
+                    {"2024003", "互动", "发表留言", "商品[Java 程序设计教材（第3版）] 留言：这本书我要了，明天下午方便面交吗？", 14L, true, 48L},
+                    {"2024005", "商品", "编辑商品", "商品[自行车 喜德盛 山地车, 价格=260.0]", 11L, true, 55L},
+                    {"2024006", "商品", "发布商品", "商品[宿舍小台灯, 价格=25.0]", 19L, true, 73L},
+                    {"admin01", "商品", "审核商品", "商品[羽毛球拍 尤尼克斯] -> REJECTED", 10L, true, 96L},
+                    {"2024001", "商品", "删除商品", "商品#19", 9L, true, 120L}
+            };
+            for (int i = 0; i < logs.length; i++) {
+                OperationLog l = new OperationLog();
+                l.setUsername((String) logs[i][0]);
+                l.setModule((String) logs[i][1]);
+                l.setAction((String) logs[i][2]);
+                l.setDetail((String) logs[i][3]);
+                l.setCostMs((Long) logs[i][4]);
+                l.setSuccess((Boolean) logs[i][5]);
+                l.setIp("192.168.1.10");
+                l.setCreateTime(LocalDateTime.now().minusMinutes((logs.length - i) * 37L));
+                operationLogRepo.save(l);
             }
         }
     }

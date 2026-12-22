@@ -26,4 +26,10 @@ public class ItemRequest {
     public void setCategoryId(Long categoryId) { this.categoryId = categoryId; }
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
+
+    /** 给操作日志用的简短描述（AOP 记录时只写关键字段，不把整段描述打进去） */
+    @Override
+    public String toString() {
+        return "商品[" + title + ", 价格=" + price + "]";
+    }
 }

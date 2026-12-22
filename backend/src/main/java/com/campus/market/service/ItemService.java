@@ -10,39 +10,81 @@ import com.campus.market.repository.OrderRepository;
 import com.campus.market.security.AuthContext;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 @Service
 public class ItemService {
     private final ItemRepository repo;
     private final CategoryRepository categoryRepo;
     private final OrderRepository orderRepo;
+    private final NotificationService notifications;
     private final AuthContext auth;
-    public ItemService(ItemRepository repo, CategoryRepository categoryRepo, OrderRepository orderRepo, AuthContext auth) {
-        this.repo = repo; this.categoryRepo = categoryRepo; this.orderRepo = orderRepo; this.auth = auth;
+
+    /** 热门搜索词计数器（内存版：演示足够，真实项目应放 Redis） */
+    private final Map<String, Integer> hotCounter = new ConcurrentHashMap<>();
+
+    public ItemService(ItemRepository repo, CategoryRepository categoryRepo, OrderRepository orderRepo,
+                       NotificationService notifications, AuthContext auth) {
+        this.repo = repo; this.categoryRepo = categoryRepo; this.orderRepo = orderRepo;
+        this.notifications = notifications; this.auth = auth;
+        // 初始化几个默认热搜词，页面一打开就有东西可点
+        hotCounter.put("Java", 15);
+        hotCounter.put("教材", 12);
+        hotCounter.put("自行车", 9);
+        hotCounter.put("键盘", 7);
+        hotCounter.put("台灯", 5);
+        hotCounter.put("吉他", 4);
+        hotCounter.put("iPad", 3);
+        hotCounter.put("篮球", 3);
     }
 
     /**
      * 查询商品列表 —— 把 Controller 传来的原始参数整理干净再交给 Repository。
      *
-     * 三步：
-     *   1) 空字符串统一转成 null。Repository 的 SQL 用"参数为 null 就跳过条件"的写法，
-     *      所以前端传 "" 和传 null 效果要一样，这里统一一下。
-     *   2) 页码保护：页面传来的页码不能小于 0，每页条数不能小于 1，否则 PageRequest 会报错。
-     *   3) 调用 Repository 的动态 SQL 查询。
+     * 步骤：清空参数 → 页码保护 → 选排序规则 → 调"万能动态 SQL"。
+     *
+     * @param sort 排序方式：latest=最新发布（默认） / price_asc=价格从低到高 / price_desc=价格从高到低
      */
-    public Page<Item> search(String keyword, Long categoryId, String status, Long sellerId, int page, int size) {
-        String kw = blankToNull(keyword);   // 关键字："  " 或 "" 都当成"没填"
-        String st = blankToNull(status);    // 状态同理
-        int safePage = Math.max(page, 0);   // 页码最小为 0（后端从第 0 页开始）
-        int safeSize = Math.max(size, 1);   // 每页至少 1 条
-        PageRequest pageable = PageRequest.of(safePage, safeSize);
-        return repo.search(kw, categoryId, st, sellerId, pageable);
+    public Page<Item> search(String keyword, Long categoryId, String status, Long sellerId,
+                             BigDecimal minPrice, BigDecimal maxPrice, String sort,
+                             int page, int size) {
+        String kw = blankToNull(keyword);
+        if (kw != null) hotCounter.merge(kw, 1, Integer::sum);   // 记一次搜索热度
+
+        String st = blankToNull(status);
+        int safePage = Math.max(page, 0);
+        int safeSize = Math.max(size, 1);
+
+        Sort order = switch (sort == null ? "" : sort) {
+            case "price_asc" -> Sort.by(Sort.Direction.ASC, "price");
+            case "price_desc" -> Sort.by(Sort.Direction.DESC, "price");
+            default -> Sort.by(Sort.Direction.DESC, "createTime")
+                    .and(Sort.by(Sort.Direction.DESC, "id"));
+        };
+        PageRequest pageable = PageRequest.of(safePage, safeSize, order);
+
+        // 价格区间保护：传反了（最低价 > 最高价）就当没传
+        if (minPrice != null && maxPrice != null && minPrice.compareTo(maxPrice) > 0) {
+            BigDecimal t = minPrice; minPrice = maxPrice; maxPrice = t;
+        }
+        return repo.search(kw, categoryId, st, sellerId, minPrice, maxPrice, pageable);
+    }
+
+    /** 热门搜索词 Top 8 */
+    public List<Map<String, Object>> hotKeywords() {
+        return hotCounter.entrySet().stream()
+                .sorted((a, b) -> b.getValue() - a.getValue())
+                .limit(8)
+                .map(e -> Map.<String, Object>of("keyword", e.getKey(), "count", e.getValue()))
+                .toList();
     }
 
     public Item detail(Long id) {
@@ -82,7 +124,14 @@ public class ItemService {
         Item i = detail(id);
         i.setStatus(status);
         i.setUpdateTime(LocalDateTime.now());
-        return repo.save(i);
+        repo.save(i);
+        // 审核结果通知卖家
+        if ("ON_SALE".equals(status) || "OFF_SHELF".equals(status)) {
+            String result = "ON_SALE".equals(status) ? "已通过审核并上架" : "被驳回下架";
+            notifications.send(i.getSellerId(), "AUDIT", "商品审核结果",
+                    "您发布的「" + i.getTitle() + "」" + result + "。");
+        }
+        return i;
     }
 
     public Map<String, Object> stats() {

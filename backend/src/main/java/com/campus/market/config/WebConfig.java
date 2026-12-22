@@ -4,16 +4,22 @@ import com.campus.market.security.JwtUtil;
 import io.jsonwebtoken.Claims;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.HandlerInterceptor;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
+import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
-import java.util.Map;
+
+import java.nio.file.Paths;
 
 @Configuration
 public class WebConfig implements WebMvcConfigurer {
     private final JwtUtil jwtUtil;
+    @Value("${app.upload.dir:uploads/}")
+    private String uploadDir;
+
     public WebConfig(JwtUtil jwtUtil) { this.jwtUtil = jwtUtil; }
 
     @Override
@@ -26,15 +32,20 @@ public class WebConfig implements WebMvcConfigurer {
                 .maxAge(3600);
     }
 
+    /** 静态资源映射：把本地上传目录暴露成 /uploads/**，前端 <img src="/uploads/xxx.png"> 可直接访问 */
+    @Override
+    public void addResourceHandlers(ResourceHandlerRegistry registry) {
+        String location = Paths.get(uploadDir).toAbsolutePath().normalize().toUri().toString();
+        if (!location.endsWith("/")) location += "/";
+        registry.addResourceHandler("/uploads/**").addResourceLocations(location);
+    }
+
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(new HandlerInterceptor() {
             @Override
             public boolean preHandle(HttpServletRequest req, HttpServletResponse resp, Object handler) throws Exception {
                 String path = req.getRequestURI();
-                if (path.startsWith("/api/auth/") || path.startsWith("/api/categories") || path.equals("/api/items") && req.getMethod().equals("GET")) {
-                    // public endpoints; still try to parse token if present so logged-in users get identity
-                }
                 String header = req.getHeader("Authorization");
                 if (header != null && header.startsWith("Bearer ")) {
                     try {
