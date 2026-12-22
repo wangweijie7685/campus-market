@@ -6,13 +6,19 @@
         <span class="brand-name">校园集市</span>
         <span class="brand-sub">Campus Market</span>
       </div>
-      <el-menu :default-active="$route.path" mode="horizontal" :router="true" class="nav-menu" ellipsis=false>
+      <el-menu :default-active="$route.path" mode="horizontal" :router="true" class="nav-menu" :ellipsis="false">
         <el-menu-item index="/items">闲置广场</el-menu-item>
         <el-menu-item index="/mine" v-if="store.isLogin">个人中心</el-menu-item>
         <el-menu-item index="/admin" v-if="store.isAdmin">后台管理</el-menu-item>
       </el-menu>
       <div class="header-right">
         <template v-if="store.isLogin">
+          <!-- 站内通知铃铛：有未读消息时显示红点数字 -->
+          <el-badge :value="unread" :hidden="unread === 0" :max="99" class="bell-badge">
+            <el-button circle text class="bell-btn" title="消息通知" @click="goNotify">
+              <el-icon :size="19"><Bell /></el-icon>
+            </el-button>
+          </el-badge>
           <el-dropdown @command="onCommand">
             <span class="user-chip">
               <el-avatar :size="32" style="background:#409eff">{{ store.user?.nickname?.charAt(0) || 'U' }}</el-avatar>
@@ -39,11 +45,38 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, ref, onMounted, onUnmounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { Bell } from '@element-plus/icons-vue'
+import api from './api'
 import { useUserStore } from './stores/user'
-const route = useRoute(); const router = useRouter(); const store = useUserStore()
+
+const route = useRoute()
+const router = useRouter()
+const store = useUserStore()
 const isAuthPage = computed(() => route.path === '/login' || route.path === '/register')
+
+// ===== 未读通知数（顶栏铃铛红点） =====
+const unread = ref(0)
+async function refreshUnread() {
+  if (!store.isLogin) { unread.value = 0; return }
+  try {
+    const r = await api.get('/notifications/unread-count')
+    unread.value = r.data.count || 0
+  } catch (e) { /* 静默失败，不打扰用户 */ }
+}
+let timer = null
+onMounted(() => {
+  refreshUnread()
+  timer = setInterval(refreshUnread, 30000)   // 每 30 秒轮询一次未读数
+})
+onUnmounted(() => { if (timer) clearInterval(timer) })
+watch(() => route.path, () => refreshUnread())   // 切页面时也刷新一下
+
+function goNotify() {
+  router.push({ path: '/mine', query: { tab: 'notify' } })
+}
+
 function onCommand(cmd) {
   if (cmd === 'logout') { store.logout(); router.push('/items') }
   else if (cmd === 'mine') router.push('/mine')
@@ -62,6 +95,8 @@ body { font-family: "Helvetica Neue", "PingFang SC", "Microsoft YaHei", sans-ser
 .nav-menu { flex: 1; border-bottom: none !important; }
 .nav-menu .el-menu-item { font-size: 15px; }
 .header-right { display: flex; align-items: center; gap: 10px; }
+.bell-btn { color: #606266; }
+.bell-badge { margin-right: 4px; }
 .user-chip { display: flex; align-items: center; gap: 8px; cursor: pointer; }
 .user-name { font-size: 14px; }
 .app-main { padding: 24px 32px; min-height: calc(100vh - 112px); }
