@@ -1,8 +1,11 @@
-# Git 提交日志（本地与 GitHub 远程一致）
-# 远程仓库: https://github.com/wangweijie7685/campus-market
-# 导出时间: 2026-12-15 14:24:13
-
-81ecfbb (HEAD -> master, origin/master) docs(report): 导出 Git 提交日志留档
+decf0b0 (HEAD -> master, origin/master) docs: 补充高级功能说明、8 张表结构、新增接口清单与过程档案
+226e18e test(e2e): 新增进阶功能端到端验证脚本并适配新版截图流程
+e7302f6 feat(frontend): 后台 ECharts 数据看板、顶栏通知铃铛、收藏留言、搜索排序与价格区间、图片上传
+4f2b0be feat(backend): 新增数据看板、AOP 操作日志、站内通知、收藏留言、图片上传与 CSV 导出
+704de25 docs(report): 同步提交次数为 15 次
+ccbe02c refactor(search): 简化搜索筛选分页实现并添加通俗说明文档
+cbab9ff docs(remote): 推送 GitHub 远程仓库并更新报告远程提交说明
+81ecfbb docs(report): 导出 Git 提交日志留档
 59f58fb docs(report): 刷新最终验收截图
 681e0d6 docs(report): 生成实验报告并修正环境变量命名
 40516e4 docs(report): 更新最终页面验收截图

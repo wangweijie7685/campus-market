@@ -197,6 +197,10 @@ async def main():
     git_count = subprocess.check_output(
         ["git", "rev-list", "--count", "HEAD"], cwd=ROOT, text=True, encoding="utf-8"
     ).strip()
+    # 只展示最近 22 条，避免截图过长；次数用约数表达，避免每次提交后截图数字对不上
+    git_log_lines = git_log.splitlines()
+    if len(git_log_lines) > 22:
+        git_log = "\n".join(git_log_lines[:22]) + "\n...（更早的提交见远程仓库提交历史）"
 
     async with async_playwright() as p:
         browser = await p.chromium.launch(
@@ -227,9 +231,9 @@ async def main():
         git_html = (
             "<html><head><meta charset='utf-8'>" + PAGE_CSS + "</head><body>"
             "<h1>GitHub 远程仓库分阶段提交日志</h1>"
-            "<p>远程仓库：https://github.com/wangweijie7685/campus-market （公开，当前共 " + git_count + " 次提交，远程可见）</p>"
+            "<p>远程仓库：https://github.com/wangweijie7685/campus-market （公开，分阶段提交记录远程可见）</p>"
             "<pre class='term'>$ git log --oneline --decorate\n" + html.escape(git_log) + "</pre>"
-            "<p>说明：" + git_count + " 次有意义的 Commit 已全部推送至 GitHub 公开仓库，本地与远程 HEAD 一致。</p>"
+            "<p>说明：截图时点共 " + git_count + " 次有意义的 Commit 已全部推送至 GitHub 公开仓库，本地与远程 HEAD 一致。</p>"
             "</body></html>"
         )
         await page.set_content(git_html, wait_until="load")
