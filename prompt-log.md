@@ -56,3 +56,15 @@
 - 结果：写入脚本时把字面量 `\n` 当成了换行。
 - 修正：改为合法的 `try:` + 缩进 + `except Exception: pass`。
 - 学到：批量 patch 后必须先 `python -m py_compile` 再运行。
+
+## 2026-12-22 第二轮优化（老师反馈“太简单”，增量增强 7 项）
+
+- 需求：在原有基础版上做“更高级一点”的增量优化，当晚就要验收，不能推翻重来。
+- 方案：保留原分层结构，新增 4 张表（favorites / item_comments / notifications / operation_logs），做 7 项增强：数据看板（ECharts）、AOP 操作日志（`@OpLog` + `@Around`）、站内通知、收藏/留言评论、搜索升级（价格区间/排序/热搜词）、图片上传、CSV 导出。
+- 遇到的坑 1：Spring Boot 4 没有 `spring-boot-starter-aop` 的 4.x 版本，AOP starter 已更名为 `spring-boot-starter-aspectj`。
+- 遇到的坑 2：`DataInitializer` 的循环里用 lambda 引用循环变量 `j` 编译报错 `effectively final`，循环内加 `final long targetId = ids[j];` 解决。
+- 遇到的坑 3：截图脚本里 `wait_for_url("**/items")` 对管理员登录超时——管理员登录后跳到 `/admin`，改为 `wait_for_function("location.pathname !== '/login'")`。
+- 遇到的坑 4：商品详情弹窗打开后仍留在 DOM 里，`el-dialog textarea` 匹配到 2 个元素导致 strict mode 报错，统一改成 `.el-dialog:visible` 作用域。
+- 验收：`tools/e2e_upgrade.py` 全绿（8 个热搜词、收藏 toggle、留言数 0→1、我的收藏、通知 4 条未读 3、看板 4 个 canvas、操作日志 10+ 行、页面 0 报错）。
+- 数据：测试产生的留言/订单/通知已清理，`DataInitializer` 补了 10 条操作日志演示数据，保证新环境首次打开后台就能看到日志效果。
+- 学到：AOP 写日志必须 `finally` + `try/catch` 吞异常，审计逻辑绝不能反过来把业务搞挂。

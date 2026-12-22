@@ -68,6 +68,55 @@ CREATE TABLE orders (
   KEY idx_orders_item (item_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+-- 第二轮优化新增 4 张表（JPA ddl-auto: update 也会自动创建，此处保持一致便于手工建库）
+
+CREATE TABLE favorites (
+  id BIGINT NOT NULL AUTO_INCREMENT,
+  user_id BIGINT NOT NULL,
+  item_id BIGINT NOT NULL,
+  create_time DATETIME(6) DEFAULT NULL,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_favorites_user_item (user_id, item_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE item_comments (
+  id BIGINT NOT NULL AUTO_INCREMENT,
+  item_id BIGINT NOT NULL,
+  user_id BIGINT NOT NULL,
+  username VARCHAR(50) DEFAULT NULL,
+  nickname VARCHAR(50) DEFAULT NULL,
+  content VARCHAR(500) NOT NULL,
+  create_time DATETIME(6) DEFAULT NULL,
+  PRIMARY KEY (id),
+  KEY idx_comments_item (item_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE notifications (
+  id BIGINT NOT NULL AUTO_INCREMENT,
+  user_id BIGINT NOT NULL,
+  type VARCHAR(20) DEFAULT NULL,
+  title VARCHAR(100) NOT NULL,
+  content VARCHAR(500) DEFAULT NULL,
+  read_flag BIT(1) NOT NULL DEFAULT b'0',
+  create_time DATETIME(6) DEFAULT NULL,
+  PRIMARY KEY (id),
+  KEY idx_notifications_user (user_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE operation_logs (
+  id BIGINT NOT NULL AUTO_INCREMENT,
+  username VARCHAR(50) DEFAULT NULL,
+  module VARCHAR(50) DEFAULT NULL,
+  action VARCHAR(50) DEFAULT NULL,
+  detail VARCHAR(500) DEFAULT NULL,
+  ip VARCHAR(64) DEFAULT NULL,
+  cost_ms BIGINT DEFAULT NULL,
+  success BIT(1) NOT NULL DEFAULT b'1',
+  create_time DATETIME(6) DEFAULT NULL,
+  PRIMARY KEY (id),
+  KEY idx_logs_time (create_time)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
 -- 基础种子数据：所有演示账号密码均为 Test@1234
 -- BCrypt 哈希：Test@1234
 INSERT INTO users (id, username, nickname, password, role, status, create_time) VALUES
