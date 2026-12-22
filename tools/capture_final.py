@@ -315,6 +315,9 @@ async def main():
         await page.locator(".el-select-dropdown__item:visible").first.click()
         await page.locator(".el-dialog:visible input[type=number]").fill("35")
         await page.locator(".el-dialog:visible textarea").fill("教材笔记齐全，无破损，适合计算机专业大一新生")
+        # 点一下弹窗标题让输入框失焦，触发一次校验，确保截图上没有残留的校验提示
+        await page.locator(".el-dialog:visible .el-dialog__header").click()
+        await page.wait_for_timeout(500)
         await snap(page, "09_add_dialog.png")
         await page.locator(".el-dialog:visible .el-dialog__footer .el-button:not(.el-button--primary)").click()
         await page.wait_for_timeout(300)

@@ -86,7 +86,7 @@
     </div>
 
     <!-- 新增/编辑弹窗 -->
-    <el-dialog v-model="dialog" :title="editing ? '编辑闲置商品' : '发布闲置商品'" width="540px">
+    <el-dialog v-model="dialog" :title="editing ? '编辑闲置商品' : '发布闲置商品'" width="540px" @opened="formRef?.clearValidate()">
       <el-form ref="formRef" :model="form" :rules="rules" label-width="80px">
         <el-form-item label="标题" prop="title"><el-input v-model="form.title" placeholder="例如：Java 程序设计教材" /></el-form-item>
         <el-form-item label="分类" prop="categoryId">
@@ -170,7 +170,7 @@
 </template>
 
 <script setup>
-import { reactive, ref, computed, onMounted } from 'vue'
+import { reactive, ref, computed, nextTick, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { useRouter } from 'vue-router'
 import api from '../api'
@@ -319,11 +319,14 @@ function openCreate() {
   editing.value = false
   Object.assign(form, { id:null, title:'', categoryId:null, price:0, condition:'', description:'', imageUrl:'', status:'ON_SALE' })
   dialog.value = true
+  // 打开弹窗时清掉上一次残留的校验红字，避免出现“已选分类却仍提示请选择分类”
+  nextTick(() => formRef.value?.clearValidate())
 }
 function openEdit(row) {
   editing.value = true
   Object.assign(form, { id:row.id, title:row.title, categoryId:row.categoryId, price:Number(row.price), condition:row.condition, description:row.description, imageUrl:row.imageUrl, status:row.status })
   dialog.value = true
+  nextTick(() => formRef.value?.clearValidate())
 }
 async function save() {
   await formRef.value.validate()
