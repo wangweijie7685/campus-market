@@ -1,4 +1,6 @@
-decf0b0 (HEAD -> master, origin/master) docs: 补充高级功能说明、8 张表结构、新增接口清单与过程档案
+bdf1caf (HEAD -> master, origin/master) fix(items): 打开新增/编辑弹窗时清除残留表单校验提示
+dc47141 docs(report): 实验报告补充第二轮进阶功能章节、4 张新截图与表 4 验收用例
+decf0b0 docs: 补充高级功能说明、8 张表结构、新增接口清单与过程档案
 226e18e test(e2e): 新增进阶功能端到端验证脚本并适配新版截图流程
 e7302f6 feat(frontend): 后台 ECharts 数据看板、顶栏通知铃铛、收藏留言、搜索排序与价格区间、图片上传
 4f2b0be feat(backend): 新增数据看板、AOP 操作日志、站内通知、收藏留言、图片上传与 CSV 导出
