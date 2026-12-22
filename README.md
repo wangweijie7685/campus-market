@@ -75,6 +75,7 @@ env -u SERVER__PORT -u SERVER__HOST mvn spring-boot:run
 | 站内通知 | 顶栏铃铛红点、个人中心 → 消息通知（预约、订单状态、审核、留言触发） |
 | 收藏与留言 | 闲置广场 → 详情弹窗（收藏、看留言、发留言）；个人中心 → 我的收藏 |
 | 搜索升级 | 闲置广场搜索栏（排序下拉、最低价/最高价、热门搜索标签） |
+| 商品图片 | 18 件演示商品自带实拍风格配图：广场缩略图、详情大图点击放大、个人中心与后台缩略图；发布/编辑时也可上传自己的图 |
 | 图片上传 | 发布/编辑商品 → 选择图片上传并即时预览 |
 | CSV 导出 | 管理后台 → 商品审核 → 导出 CSV（Excel 打开中文不乱码） |
 
@@ -100,6 +101,7 @@ campus-market/
 │       ├── stores/              Pinia 用户状态
 │       └── views/               Login / Register / Items / Mine / Admin
 ├── sql/campus_market.sql        建库建表脚本（8 张表）
+├── backend/src/main/resources/static/images/items/  18 件演示商品的内置配图（/images/items/item-XX.jpg）
 ├── uploads/                     图片上传目录（运行时生成，已被 .gitignore 忽略）
 ├── docs/                        需求、架构、数据库、权限、接口、目录与高级功能说明
 ├── prompts/                     可复用提示词模板

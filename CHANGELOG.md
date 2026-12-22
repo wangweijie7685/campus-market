@@ -19,5 +19,7 @@
 - 新增：管理员导出商品 CSV（UTF-8 BOM，Excel 打开中文不乱码）
 - 新增：`favorites` / `item_comments` / `notifications` / `operation_logs` 四张表及种子数据
 - 新增：`tools/e2e_upgrade.py` 进阶功能端到端验证脚本、`docs/11-高级功能说明.md`
+- 新增：18 件演示商品内置实拍风格配图（`static/images/items/item-01~18.jpg`），广场缩略图、详情大图点击放大预览（`el-image`）、个人中心/后台表格缩略图，个人中心商品状态改为中文
+- 新增：`tools/build_item_images.py`、`tools/build_report_figs.py`、`tools/refresh_report_images.py` 配图制作/报告刷新脚本
 - 修复：打开新增/编辑弹窗时清除残留表单校验提示（`@opened` 调用 `clearValidate`）
 - 文档：实验报告补充 3.5 节、4.2 节与表 4 验收用例，刷新全套验收截图
