@@ -16,6 +16,11 @@ export default defineConfig({
       '/uploads': {
         target,
         changeOrigin: true
+      },
+      // 演示商品图（后端 static/images/**）
+      '/images': {
+        target,
+        changeOrigin: true
       }
     }
   }

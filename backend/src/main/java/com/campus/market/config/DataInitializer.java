@@ -97,7 +97,8 @@ public class DataInitializer implements ApplicationRunner {
                 it.setSellerId(s.getId());
                 it.setSellerName(s.getUsername());
                 it.setStatus(k % 7 == 0 ? "PENDING" : "ON_SALE");
-                it.setImageUrl("");
+                // 演示商品配图：静态资源 static/images/items/item-01.jpg ~ item-18.jpg，与 items 数组顺序一一对应
+                it.setImageUrl(String.format("/images/items/item-%02d.jpg", k + 1));
                 it.setCreateTime(LocalDateTime.now().minusDays(items.length - k));
                 itemRepo.save(it);
             }

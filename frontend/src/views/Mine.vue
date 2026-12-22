@@ -3,10 +3,18 @@
     <el-tabs v-model="tab">
       <el-tab-pane label="我发布的" name="published">
         <el-table :data="published" border stripe style="width:100%">
-          <el-table-column label="商品标题" prop="title" min-width="200" />
+          <el-table-column label="商品" min-width="240">
+            <template #default="{row}">
+              <div class="item-cell">
+                <img v-if="row.imageUrl" :src="row.imageUrl" class="mini-thumb" />
+                <div v-else class="mini-thumb mini-ph">{{ row.title?.charAt(0) }}</div>
+                <span class="item-name">{{ row.title }}</span>
+              </div>
+            </template>
+          </el-table-column>
           <el-table-column label="分类" prop="categoryName" width="120" />
           <el-table-column label="价格" width="100"><template #default="{row}"><span class="price">¥{{row.price}}</span></template></el-table-column>
-          <el-table-column label="状态" width="100"><template #default="{row}"><el-tag size="small" :type="row.status==='ON_SALE'?'success':'info'">{{row.status}}</el-tag></template></el-table-column>
+          <el-table-column label="状态" width="100"><template #default="{row}"><el-tag size="small" :type="row.status==='ON_SALE'?'success':(row.status==='PENDING'?'warning':'info')">{{ statusText(row.status) }}</el-tag></template></el-table-column>
           <el-table-column label="发布时间" prop="createTime" width="180" />
         </el-table>
       </el-tab-pane>
@@ -41,11 +49,19 @@
       <!-- 我的收藏 -->
       <el-tab-pane :label="'我的收藏（' + favorites.length + '）'" name="favorites">
         <el-table :data="favorites" border stripe style="width:100%">
-          <el-table-column label="商品标题" prop="title" min-width="200" />
+          <el-table-column label="商品" min-width="240">
+            <template #default="{row}">
+              <div class="item-cell">
+                <img v-if="row.imageUrl" :src="row.imageUrl" class="mini-thumb" />
+                <div v-else class="mini-thumb mini-ph">{{ row.title?.charAt(0) }}</div>
+                <span class="item-name">{{ row.title }}</span>
+              </div>
+            </template>
+          </el-table-column>
           <el-table-column label="分类" prop="categoryName" width="110" />
           <el-table-column label="价格" width="100"><template #default="{row}"><span class="price">¥{{row.price}}</span></template></el-table-column>
           <el-table-column label="发布人" prop="sellerName" width="110" />
-          <el-table-column label="状态" width="100"><template #default="{row}"><el-tag size="small" :type="row.status==='ON_SALE'?'success':'info'">{{row.status}}</el-tag></template></el-table-column>
+          <el-table-column label="状态" width="100"><template #default="{row}"><el-tag size="small" :type="row.status==='ON_SALE'?'success':(row.status==='PENDING'?'warning':'info')">{{ statusText(row.status) }}</el-tag></template></el-table-column>
           <el-table-column label="操作" width="110">
             <template #default="{row}"><el-button link type="danger" size="small" @click="unfav(row)">取消收藏</el-button></template>
           </el-table-column>
@@ -132,6 +148,7 @@ async function readAll() {
   ElMessage.success('已全部标为已读')
 }
 
+function statusText(s) { return { PENDING: '待审核', ON_SALE: '在售', SOLD: '已售出', OFF_SHELF: '已下架' }[s] || s }
 function typeText(t) { return { ORDER: '订单', COMMENT: '留言', AUDIT: '审核', SYSTEM: '系统' }[t] || '消息' }
 
 onMounted(loadAll)
@@ -139,6 +156,10 @@ onMounted(loadAll)
 
 <style scoped>
 .price { color: #f56c6c; font-weight: 700; }
+.item-cell { display: flex; gap: 10px; align-items: center; }
+.mini-thumb { width: 40px; height: 40px; border-radius: 6px; object-fit: cover; border: 1px solid #ebeef5; flex-shrink: 0; }
+.mini-ph { display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg,#e0e7ff,#c7d2fe); color: #4f46e5; font-weight: 700; }
+.item-name { font-weight: 600; }
 .notify-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; color: #606266; font-size: 13px; }
 .notify-item { border: 1px solid #ebeef5; border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; cursor: pointer; transition: all .15s; }
 .notify-item:hover { border-color: #c6e2ff; background: #f5f9ff; }

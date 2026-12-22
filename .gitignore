@@ -17,6 +17,10 @@ backend/compile*.log
 __pycache__/
 *.pyc
 
+# 商品配图生成原图（体积大，仅保留裁切后的 jpg）
+tools/gen_images/
+tools/_items_sheet.jpg
+
 # Secrets / uploads / OS
 .env
 *.env.local

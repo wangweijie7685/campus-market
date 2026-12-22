@@ -35,6 +35,12 @@
             <el-button type="primary" plain icon="Download" @click="exportCsv">导出商品清单 CSV</el-button>
           </div>
           <el-table :data="pendingItems" border stripe style="width:100%">
+            <el-table-column label="图片" width="72">
+              <template #default="{row}">
+                <img v-if="row.imageUrl" :src="row.imageUrl" class="admin-thumb" />
+                <div v-else class="admin-thumb admin-ph">{{ row.title?.charAt(0) }}</div>
+              </template>
+            </el-table-column>
             <el-table-column label="商品标题" prop="title" min-width="200" />
             <el-table-column label="发布人" prop="sellerName" width="120" />
             <el-table-column label="价格" width="100"><template #default="{row}"><span class="price">¥{{row.price}}</span></template></el-table-column>
@@ -259,6 +265,8 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .price { color: #f56c6c; font-weight: 700; }
+.admin-thumb { width: 46px; height: 46px; border-radius: 6px; object-fit: cover; border: 1px solid #ebeef5; display: block; }
+.admin-ph { display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg,#e0e7ff,#c7d2fe); color: #4f46e5; font-weight: 700; }
 .chart { height: 300px; width: 100%; }
 .mini-stats { display: flex; gap: 22px; padding: 4px 4px 14px; color: #606266; font-size: 13px; }
 .mini-stats b { color: #409eff; font-size: 15px; }

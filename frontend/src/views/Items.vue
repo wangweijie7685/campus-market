@@ -128,7 +128,9 @@
     <el-dialog v-model="detailDialog" title="商品详情" width="560px">
       <template v-if="current">
         <div class="detail-cover">
-          <img v-if="current.imageUrl" :src="current.imageUrl" class="detail-img" />
+          <!-- 点击图片可全屏放大预览（Element Plus 图片预览） -->
+          <el-image v-if="current.imageUrl" :src="current.imageUrl" :preview-src-list="[current.imageUrl]"
+                    fit="cover" class="detail-img" preview-teleported hide-on-click-modal />
           <div v-else class="detail-thumb">{{ current.title?.charAt(0) }}</div>
         </div>
         <div class="detail-head">
@@ -369,7 +371,7 @@ onMounted(() => { loadMeta(); load(); loadFavIds() })
 .price { color: #f56c6c; font-weight: 700; font-size: 15px; }
 .pager { display: flex; justify-content: flex-end; margin-top: 18px; }
 .detail-cover { display: flex; justify-content: center; }
-.detail-img { max-height: 220px; max-width: 100%; border-radius: 10px; object-fit: cover; }
+.detail-img { width: 400px; height: 260px; border-radius: 10px; cursor: zoom-in; }
 .detail-thumb { width: 100%; height: 200px; border-radius: 10px; background: linear-gradient(135deg,#e0e7ff,#c7d2fe); color: #4f46e5; font-size: 80px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
 .detail-head { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; }
 .detail-meta { display: flex; gap: 8px; margin: 8px 0; }
